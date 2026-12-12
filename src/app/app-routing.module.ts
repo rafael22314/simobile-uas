@@ -30,7 +30,15 @@ const routes: Routes = [
   {
     path: 'about',
     loadChildren: () => import('./pages/about/about.module').then(m => m.AboutPageModule)
+  },  {
+    path: 'branches',
+    loadChildren: () => import('./pages/branches/branches.module').then( m => m.BranchesPageModule)
+  },
+  {
+    path: 'offline',
+    loadChildren: () => import('./pages/offline/offline.module').then( m => m.OfflinePageModule)
   }
+
 ];
 
 @NgModule({
