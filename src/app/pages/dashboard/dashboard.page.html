@@ -3,12 +3,11 @@
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
-    
+
     <ion-title>Dashboard Toko</ion-title>
-    
-      <!-- Button refresh ( animasi ) -->
+
     <ion-buttons slot="end">
-      <ion-button (click)="playBannerAnimation()">
+      <ion-button (click)="loadDashboardData(); playBannerAnimation()">
         <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -16,15 +15,30 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <!-- Animasi Wecome -->
+  <!-- Animasi Welcome -->
   <div id="welcome-banner">
     <h2>Halo, Bu Marni!</h2>
     <p>Ringkasan penjualan Toko Makmur Jaya hari ini:</p>
   </div>
 
+  <!-- Loading indicator saat memanggil API -->
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Menghubungkan ke server...</p>
+  </div>
+
+  <!-- Pesan error / mode offline -->
+  <ion-card color="warning" *ngIf="errorMessage">
+    <ion-card-content>
+      <p>{{ errorMessage }}</p>
+      <ion-button size="small" color="dark" (click)="loadDashboardData()">
+        Muat Ulang
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
   <ion-grid>
     <ion-row>
-      <!-- Total Produk -->
       <ion-col size="6">
         <ion-card color="secondary">
           <ion-card-header>
@@ -34,7 +48,6 @@
         </ion-card>
       </ion-col>
 
-      <!-- Transaksi Hari Ini -->
       <ion-col size="6">
         <ion-card color="warning">
           <ion-card-header>
@@ -46,7 +59,6 @@
     </ion-row>
 
     <ion-row>
-      <!-- Total Omset -->
       <ion-col size="12">
         <ion-card color="success">
           <ion-card-header>
@@ -58,7 +70,6 @@
     </ion-row>
 
     <ion-row>
-      <!-- Produk Paling Laris -->
       <ion-col size="12">
         <ion-card>
           <ion-card-header>
