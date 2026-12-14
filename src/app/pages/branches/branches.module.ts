@@ -1,11 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicModule } from '@ionic/angular';
 
 import { BranchesPageRoutingModule } from './branches-routing.module';
-
 import { BranchesPage } from './branches.page';
 
 @NgModule({
@@ -13,8 +11,8 @@ import { BranchesPage } from './branches.page';
     CommonModule,
     FormsModule,
     IonicModule,
-    BranchesPageRoutingModule
+    BranchesPageRoutingModule,
   ],
-  declarations: [BranchesPage]
+  declarations: [BranchesPage],
 })
 export class BranchesPageModule {}

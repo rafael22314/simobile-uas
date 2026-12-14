@@ -1,13 +1,12 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-
 import { BranchesPage } from './branches.page';
 
 const routes: Routes = [
   {
     path: '',
-    component: BranchesPage
-  }
+    component: BranchesPage,
+  },
 ];
 
 @NgModule({
