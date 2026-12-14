@@ -1,13 +1,12 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-
 import { OfflinePage } from './offline.page';
 
 const routes: Routes = [
   {
     path: '',
-    component: OfflinePage
-  }
+    component: OfflinePage,
+  },
 ];
 
 @NgModule({

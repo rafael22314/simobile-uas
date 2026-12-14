@@ -1,11 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicModule } from '@ionic/angular';
 
 import { OfflinePageRoutingModule } from './offline-routing.module';
-
 import { OfflinePage } from './offline.page';
 
 @NgModule({
@@ -13,8 +11,8 @@ import { OfflinePage } from './offline.page';
     CommonModule,
     FormsModule,
     IonicModule,
-    OfflinePageRoutingModule
+    OfflinePageRoutingModule,
   ],
-  declarations: [OfflinePage]
+  declarations: [OfflinePage],
 })
 export class OfflinePageModule {}
