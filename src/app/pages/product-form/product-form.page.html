@@ -1,20 +1,23 @@
 <!-- Header halaman -->
 <ion-header>
   <ion-toolbar color="primary">
-    <!-- Tombol kembali ke halaman produk -->
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/products"></ion-back-button>
     </ion-buttons>
-
-    <!-- Judul halaman -->
     <ion-title>Tambah Barang Baru</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
+  <!-- Pesan error API -->
+  <ion-card color="danger" *ngIf="errorMessage">
+    <ion-card-content>
+      <b>Error:</b> {{ errorMessage }}
+    </ion-card-content>
+  </ion-card>
+
   <!-- Form tambah produk -->
   <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
-    <!-- Daftar input produk -->
     <ion-list lines="full">
       <!-- Input nama produk -->
       <ion-item>
@@ -26,7 +29,6 @@
         ></ion-input>
       </ion-item>
 
-      <!-- Pesan error jika nama produk tidak valid -->
       <ion-text
         color="danger"
         class="ion-padding-start"
@@ -42,11 +44,9 @@
           labelPlacement="stacked"
           formControlName="category"
         >
-          <ion-select-option value="Sembako">Sembako</ion-select-option>
-          <ion-select-option value="Makanan">Makanan</ion-select-option>
-          <ion-select-option value="Minuman">Minuman</ion-select-option>
-          <ion-select-option value="Bumbu">Bumbu</ion-select-option>
-          <ion-select-option value="Kebersihan">Kebersihan</ion-select-option>
+          <ion-select-option *ngFor="let cat of categories" [value]="cat">
+            {{ cat }}
+          </ion-select-option>
         </ion-select>
       </ion-item>
 
@@ -60,13 +60,12 @@
         ></ion-input>
       </ion-item>
 
-      <!-- Pesan error jika harga beli tidak valid -->
       <ion-text
         color="danger"
         class="ion-padding-start"
         *ngIf="productForm.controls['buyPrice'].invalid && productForm.controls['buyPrice'].touched"
       >
-        <small>* Harga beli harus berupa angka lebih dari 0.</small>
+        <small>* Harga beli harus berupa angka minimal 100.</small>
       </ion-text>
 
       <!-- Input harga jual -->
@@ -79,13 +78,12 @@
         ></ion-input>
       </ion-item>
 
-      <!-- Pesan error jika harga jual tidak valid -->
       <ion-text
         color="danger"
         class="ion-padding-start"
         *ngIf="productForm.controls['sellPrice'].invalid && productForm.controls['sellPrice'].touched"
       >
-        <small>* Harga jual harus berupa angka lebih dari 0.</small>
+        <small>* Harga jual harus berupa angka minimal 100.</small>
       </ion-text>
 
       <!-- Input jumlah stok -->
@@ -98,7 +96,6 @@
         ></ion-input>
       </ion-item>
 
-      <!-- Pesan error jika stok tidak valid -->
       <ion-text
         color="danger"
         class="ion-padding-start"
@@ -107,8 +104,30 @@
         <small>* Stok tidak boleh bernilai negatif.</small>
       </ion-text>
 
-      <!-- Input URL gambar produk (opsional) -->
-      <ion-item>
+      <!-- Pilihan Sumber Foto Produk: URL atau Kamera (Materi Week 10) -->
+      <ion-list-header>
+        <ion-label>Sumber Foto Produk</ion-label>
+      </ion-list-header>
+
+      <ion-radio-group
+        [(ngModel)]="imageType"
+        [ngModelOptions]="{ standalone: true }"
+        (ionChange)="onImageTypeChange()"
+      >
+        <ion-item>
+          <ion-radio value="URL" justify="space-between" labelPlacement="start">
+            Link URL
+          </ion-radio>
+        </ion-item>
+        <ion-item>
+          <ion-radio value="Camera" justify="space-between" labelPlacement="start">
+            Ambil dari Kamera
+          </ion-radio>
+        </ion-item>
+      </ion-radio-group>
+
+      <!-- Input URL Gambar jika memilih URL -->
+      <ion-item *ngIf="imageType === 'URL'">
         <ion-input
           type="url"
           label="URL Foto (Opsional)"
@@ -117,11 +136,53 @@
           placeholder="https://..."
         ></ion-input>
       </ion-item>
+
+      <ion-item *ngIf="imageType === 'URL' && productForm.value.imageUrl">
+        <ion-img
+          [src]="productForm.value.imageUrl"
+          style="max-height: 180px; margin: 8px auto;"
+        ></ion-img>
+      </ion-item>
+
+      <!-- Tombol Kamera & Preview jika memilih Camera -->
+      <ion-item *ngIf="imageType === 'Camera'">
+        <div style="width: 100%; padding: 10px 0;">
+          <ion-button
+            type="button"
+            expand="block"
+            color="secondary"
+            (click)="captureImage()"
+          >
+            <ion-icon name="camera-outline" slot="start"></ion-icon>
+            Ambil Foto Produk
+          </ion-button>
+
+          <ion-text color="danger" *ngIf="cameraError">
+            <p><small>{{ cameraError }}</small></p>
+          </ion-text>
+
+          <ion-img
+            *ngIf="base64"
+            [src]="base64"
+            style="max-height: 200px; margin-top: 10px;"
+          ></ion-img>
+        </div>
+      </ion-item>
     </ion-list>
+
+    <!-- Loading Indicator saat menyimpan -->
+    <div *ngIf="isSaving" class="ion-text-center ion-padding">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p>Menyimpan data ke server...</p>
+    </div>
 
     <!-- Tombol simpan produk -->
     <div class="ion-padding-top">
-      <ion-button expand="block" type="submit" [disabled]="productForm.invalid">
+      <ion-button
+        expand="block"
+        type="submit"
+        [disabled]="productForm.invalid || isSaving"
+      >
         Simpan Barang
       </ion-button>
     </div>
@@ -131,7 +192,7 @@
   <ion-alert
     [isOpen]="isSuccessAlertOpen"
     header="Sukses"
-    message="Barang baru berhasil ditambahkan!"
+    message="Barang baru berhasil disimpan ke server!"
     [buttons]="['OK']"
     (didDismiss)="handleAlertDismiss()"
   >
