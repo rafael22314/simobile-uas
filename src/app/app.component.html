@@ -1,4 +1,14 @@
 <ion-app>
+  <!-- Splash Screen PWA saat aplikasi pertama kali dibuka -->
+  <div id="splash-overlay" *ngIf="showSplash">
+    <div class="splash-box">
+      <img src="assets/icons/icon-192x192.png" alt="Logo SIMOBILE" class="splash-logo" />
+      <h1>SIMOBILE</h1>
+      <p>Toko Makmur Jaya</p>
+      <ion-spinner name="crescent" color="light"></ion-spinner>
+    </div>
+  </div>
+
   <!-- Side Drawer Menu -->
   <ion-menu contentId="main-content" auto-hide="true">
     <ion-header>
@@ -26,9 +36,23 @@
         </ion-menu-toggle>
 
         <ion-menu-toggle auto-hide="false">
+          <ion-item routerLink="/branches" lines="none">
+            <ion-icon name="location-outline" slot="start"></ion-icon>
+            <ion-label>Lokasi Cabang Toko</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle auto-hide="false">
           <ion-item routerLink="/settings" lines="none">
             <ion-icon name="settings-outline" slot="start"></ion-icon>
             <ion-label>Pengaturan & Tema</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle auto-hide="false">
+          <ion-item routerLink="/offline" lines="none">
+            <ion-icon name="cloud-offline-outline" slot="start"></ion-icon>
+            <ion-label>Status Offline</ion-label>
           </ion-item>
         </ion-menu-toggle>
 
@@ -44,4 +68,10 @@
 
   <!-- Main Container -->
   <ion-router-outlet id="main-content"></ion-router-outlet>
+
+  <!-- Banner indikator saat perangkat offline -->
+  <div class="offline-strip" *ngIf="!isOnline">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <span>Mode Offline — Menampilkan data cache lokal</span>
+  </div>
 </ion-app>
