@@ -1,179 +1,138 @@
 import { Injectable } from '@angular/core';
-import { Product } from '../models/pos.model';
+import { HttpClient, HttpHeaders } from '@angular/common/http'
+import { Observable } from 'rxjs';
+import { Branch, Product } from '../models/pos.model';
+import { environment } from '../../environments/environment.prod';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductsService {
-  // Gambar default jika produk tidak memiliki gambar
+  // URL base backend PHP dari environment
+  private apiUrl = environment.apiUrl;
+
+  // Gambar default jika produk belum punya foto
   public defaultImage =
     'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?w=400';
 
-  // Data produk
-  private static products: Product[] = [
+  // Data cabang cadangan jika peta dibuka saat offline
+  public defaultBranches: Branch[] = [
     {
       id: 1,
-      name: 'Beras Ramos 5kg',
-      category: 'Sembako',
-      buyPrice: 65000,
-      sellPrice: 72000,
-      stock: 15,
-      imageUrl:
-        'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300',
-      soldCount: 12,
+      name: 'Toko Makmur Jaya - Pusat Rungkut',
+      address: 'Jl. Raya Kalirungkut No. 45, Surabaya (Dekat UBAYA)',
+      openHours: '07:00 - 21:00 WIB',
+      phone: '031-8431122',
+      lat: -7.3205,
+      lon: 112.7675,
     },
     {
       id: 2,
-      name: 'Minyak Goreng 2L',
-      category: 'Sembako',
-      buyPrice: 32000,
-      sellPrice: 36000,
-      stock: 20,
-      imageUrl: '',
-      soldCount: 25,
+      name: 'Toko Makmur Jaya - Cabang Wonokromo',
+      address: 'Jl. Diponegoro No. 120, Wonokromo, Surabaya',
+      openHours: '08:00 - 21:00 WIB',
+      phone: '031-5678899',
+      lat: -7.2975,
+      lon: 112.7368,
     },
     {
       id: 3,
-      name: 'Gula Pasir 1kg',
-      category: 'Sembako',
-      buyPrice: 15000,
-      sellPrice: 17500,
-      stock: 0,
-      imageUrl: '',
-      soldCount: 30,
-    }, // Stok 0 untuk uji coba tombol disabled
-    {
-      id: 4,
-      name: 'Kopi Kapal Api 165g',
-      category: 'Minuman',
-      buyPrice: 12000,
-      sellPrice: 14500,
-      stock: 18,
-      imageUrl: '',
-      soldCount: 8,
-    },
-    {
-      id: 5,
-      name: 'Teh Celup Sariwangi',
-      category: 'Minuman',
-      buyPrice: 7000,
-      sellPrice: 9000,
-      stock: 4,
-      imageUrl: '',
-      soldCount: 14,
-    },
-    {
-      id: 6,
-      name: 'Indomie Goreng',
-      category: 'Makanan',
-      buyPrice: 2800,
-      sellPrice: 3500,
-      stock: 100,
-      imageUrl: '',
-      soldCount: 85,
-    },
-    {
-      id: 7,
-      name: 'Telur Ayam 1kg',
-      category: 'Sembako',
-      buyPrice: 26000,
-      sellPrice: 29000,
-      stock: 8,
-      imageUrl: '',
-      soldCount: 19,
-    },
-    {
-      id: 8,
-      name: 'Kecap Manis Bango 550ml',
-      category: 'Bumbu',
-      buyPrice: 21000,
-      sellPrice: 24500,
-      stock: 12,
-      imageUrl: '',
-      soldCount: 6,
-    },
-    {
-      id: 9,
-      name: 'Sabun Cuci Piring 750ml',
-      category: 'Kebersihan',
-      buyPrice: 13000,
-      sellPrice: 15500,
-      stock: 0,
-      imageUrl: '',
-      soldCount: 11,
-    }, // Stok 0
-    {
-      id: 10,
-      name: 'Susu Kental Manis Frisian Flag',
-      category: 'Minuman',
-      buyPrice: 11000,
-      sellPrice: 13000,
-      stock: 22,
-      imageUrl: '',
-      soldCount: 16,
+      name: 'Toko Makmur Jaya - Cabang Gubeng',
+      address: 'Jl. Airlangga No. 28, Gubeng, Surabaya',
+      openHours: '07:30 - 20:30 WIB',
+      phone: '031-5024455',
+      lat: -7.2725,
+      lon: 112.7556,
     },
   ];
 
-  // Mengambil semua data produk
-  getProducts(): Product[] {
-    return ProductsService.products;
+  // Cache ringan di memory agar sinkronisasi antar halaman tetap lancar
+  public products: Product[] = [];
+
+  constructor(private http: HttpClient) { }
+
+  // ammmbil daftar produk dari REST API
+  getProductsApi(): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.apiUrl}/products.php`);
   }
 
-  // Mencari produk berdasarkan ID
-  getProductById(id: number): any {
-    for (let i = 0; i < ProductsService.products.length; i++) {
-      if (ProductsService.products[i].id === id) {
-        return ProductsService.products[i];
-      }
-    }
-    return null; // Jika tidak ketemu, return null
+  // ambil detail 1 produk berdasarkan ID dari REST API
+  getProductByIdApi(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.apiUrl}/product_detail.php?id=${id}`);
   }
 
-  // Menambahkan produk baru
-  addProduct(newProduct: any) {
-    const newId = ProductsService.products.length + 1;
-    ProductsService.products.push({
-      id: newId,
-      name: newProduct.name,
-      category: newProduct.category,
-      buyPrice: newProduct.buyPrice,
-      sellPrice: newProduct.sellPrice,
-      stock: newProduct.stock,
-      imageUrl: newProduct.imageUrl,
-      soldCount: 0,
+  // Tambah produk baru ke database via POST
+  addProductApi(newProduct: any): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+    const body = new URLSearchParams();
+    body.set('name', newProduct.name);
+    body.set('category', newProduct.category);
+    body.set('buy_price', newProduct.buyPrice.toString());
+    body.set('sell_price', newProduct.sellPrice.toString());
+    body.set('stock', newProduct.stock.toString());
+    body.set('image_url', newProduct.imageUrl || '');
+
+    return this.http.post(`${this.apiUrl}/new_product.php`, body.toString(), {
+      headers,
     });
   }
 
-  // Mengurangi stok setelah transaksi
-  reduceStock(productId: number, qty: number) {
-    for (let i = 0; i < ProductsService.products.length; i++) {
-      if (ProductsService.products[i].id === productId) {
-        ProductsService.products[i].stock -= qty;
-        ProductsService.products[i].soldCount += qty;
-        break;
-      }
-    }
+  // ubah data produk di database via POST
+  updateProductApi(id: number, data: any): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+    const body = new URLSearchParams();
+    body.set('id', id.toString());
+    body.set('name', data.name);
+    body.set('category', data.category);
+    body.set('buy_price', data.buyPrice.toString());
+    body.set('sell_price', data.sellPrice.toString());
+    body.set('stock', data.stock.toString());
+    body.set('image_url', data.imageUrl || '');
+
+    return this.http.post(`${this.apiUrl}/update_product.php`, body.toString(), {
+      headers,
+    });
   }
 
-  // Mengubah data produk
-  updateProduct(id: number, newName: string, newStock: number) {
-    for (let i = 0; i < ProductsService.products.length; i++) {
-      if (ProductsService.products[i].id === id) {
-        ProductsService.products[i].name = newName;
-        ProductsService.products[i].stock = newStock;
-        break;
-      }
-    }
+  // happus produk dari database via POST
+  deleteProductApi(id: number): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+    const body = new URLSearchParams();
+    body.set('id', id.toString());
+
+    return this.http.post(`${this.apiUrl}/delete_product.php`, body.toString(), {
+      headers,
+    });
   }
 
-  // Menghapus produk
-  deleteProduct(id: number) {
-    let temp: Product[] = [];
-    for (let i = 0; i < ProductsService.products.length; i++) {
-      if (ProductsService.products[i].id !== id) {
-        temp.push(ProductsService.products[i]);
-      }
-    }
-    ProductsService.products = temp;
+  // upload foto kamera (base64) ke server PHP (materi Week 10)
+  uploadImage(name: string, base64: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+    const body = new URLSearchParams();
+    body.set('name', name);
+    body.set('base64', base64);
+
+    return this.http.post(`${this.apiUrl}/upload_image.php`, body.toString(), {
+      headers,
+    });
+  }
+
+  // memmmbentuk URL gambar hasil upload
+  getImageUrl(filename: string): string {
+    return `${this.apiUrl}/images/${filename}`;
+  }
+
+  // Ambil daftar lokasi cabang toko dari REST API
+  getBranchesApi(): Observable<Branch[]> {
+    return this.http.get<Branch[]>(`${this.apiUrl}/branches.php`);
   }
 }
