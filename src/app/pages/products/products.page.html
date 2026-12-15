@@ -1,16 +1,16 @@
 <!-- Header halaman daftar produk -->
 <ion-header>
   <ion-toolbar color="primary">
-    <!-- Tombol membuka menu samping -->
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
 
-    <!-- Judul halaman -->
     <ion-title>Daftar Barang</ion-title>
 
-    <!-- Tombol menuju halaman tambah produk -->
     <ion-buttons slot="end">
+      <ion-button (click)="loadProducts(false)">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
       <ion-button routerLink="/product-form">
         <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
       </ion-button>
@@ -19,52 +19,58 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <!-- Input pencarian produk -->
-  <ion-searchbar
-    placeholder="Ketik nama atau kategori barang..."
-    [(ngModel)]="searchKeyword"
-    (ionInput)="onSearch()"
-  >
+  <!-- Live Searchbar (langsung filter per ketikan pada nama barang) -->
+  <ion-searchbar placeholder="Ketik awalan nama barang..." [(ngModel)]="searchKeyword" [debounce]="0"
+    (ionInput)="onSearch($event)" (ionClear)="onSearch($event)">
   </ion-searchbar>
 
+  <!-- Indikator Loading saat mengambil data dari API -->
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Memuat daftar produk...</p>
+  </div>
+
+  <!-- Pesan sukses sinkronisasi otomatis saat koneksi kembali -->
+  <ion-card color="success" *ngIf="syncMessage">
+    <ion-card-content>
+      <ion-icon name="checkmark-circle-outline"></ion-icon>
+      {{ syncMessage }}
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Pesan error atau pemberitahuan mode offline (IndexedDB) -->
+  <ion-card [color]="allProducts.length > 0 ? 'warning' : 'danger'" *ngIf="errorMessage">
+    <ion-card-content>
+      <p><b>{{ isOfflineMode ? 'Info Offline:' : 'Error:' }}</b> {{ errorMessage }}</p>
+      <div class="ion-padding-top">
+        <ion-button size="small" fill="solid" color="dark" (click)="loadProducts(false)">
+          Coba Lagi
+        </ion-button>
+        <ion-button size="small" fill="outline" color="dark" routerLink="/offline" *ngIf="allProducts.length === 0">
+          Halaman Offline
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
   <!-- Daftar produk -->
-  <ion-list>
-    <!-- Menampilkan setiap produk -->
+  <ion-list *ngIf="!isLoading">
     <ion-item *ngFor="let p of filteredProducts">
-      <!-- Gambar produk -->
       <ion-thumbnail slot="start" (click)="goToDetail(p.id)">
-        <img
-          [src]="p.imageUrl ? p.imageUrl : prodService.defaultImage"
-          alt="{{ p.name }}"
-        />
+        <img [src]="p.imageUrl ? p.imageUrl : prodService.defaultImage" alt="{{ p.name }}" />
       </ion-thumbnail>
 
-      <!-- Informasi produk -->
       <ion-label (click)="goToDetail(p.id)">
         <h2><b>{{ p.name }}</b></h2>
-
-        <!-- Kategori produk -->
         <p>Kategori: {{ p.category }}</p>
-
-        <!-- Harga jual produk -->
         <p>Harga: <b>Rp {{ p.sellPrice.toLocaleString('id-ID') }}</b></p>
-
-        <!-- Status stok produk -->
         <ion-badge [color]="p.stock > 0 ? 'success' : 'danger'">
           Stok: {{ p.stock }}
         </ion-badge>
       </ion-label>
 
-      <!-- Tombol tambah ke keranjang -->
-       <!-- stopPropagation digunakan untkk menghentikan rambatan, sistem hanya memasukkan barang ke keranjang waktu ditekan tidak membuka halaman detial -->
-      <ion-button
-        id="btn-add-{{p.id}}"
-        slot="end"
-        size="small"
-        color="primary"
-        [disabled]="p.stock === 0"
-        (click)="$event.stopPropagation(); addToCart(p)"
-      >
+      <ion-button id="btn-add-{{p.id}}" slot="end" size="small" color="primary" [disabled]="p.stock === 0"
+        (click)="$event.stopPropagation(); addToCart(p)">
         <ion-icon slot="icon-only" name="cart"></ion-icon>
       </ion-button>
     </ion-item>

@@ -134,5 +134,5 @@ export class ProductsService {
   // Ambil daftar lokasi cabang toko dari REST API
   getBranchesApi(): Observable<Branch[]> {
     return this.http.get<Branch[]>(`${this.apiUrl}/branches.php`);
-  }
+  }   
 }
