@@ -1,62 +1,89 @@
 <!-- Header halaman riwayat penjualan -->
 <ion-header>
   <ion-toolbar color="primary">
-    <!-- Tombol kembali ke dashboard -->
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/dashboard"></ion-back-button>
     </ion-buttons>
 
-    <!-- Judul halaman -->
     <ion-title>Riwayat Penjualan</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="loadTransactions()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <!-- Daftar transaksi dalam bentuk accordion -->
-  <ion-accordion-group expand="inset">
-    <!-- Menampilkan setiap transaksi -->
-    <ion-accordion *ngFor="let t of trxService.getTransactions()">
+  <!-- Loading Indicator -->
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Memuat riwayat transaksi...</p>
+  </div>
+
+  <!-- Pesan Error -->
+  <ion-card color="danger" *ngIf="errorMessage">
+    <ion-card-content>
+      <p><b>Error:</b> {{ errorMessage }}</p>
+      <ion-button size="small" color="dark" (click)="loadTransactions()">
+        Coba Lagi
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Daftar transaksi dalam bentuk accordion (Nested JSON) -->
+  <ion-accordion-group expand="inset" *ngIf="!isLoading && transactions.length > 0">
+    <ion-accordion *ngFor="let t of transactions">
       <!-- Header transaksi -->
       <ion-item slot="header" color="light">
         <ion-label>
-          <!-- ID transaksi -->
-          <h2><b>{{ t.id }}</b></h2>
-
-          <!-- Tanggal dan waktu transaksi -->
-          <p>{{ t.date | date:'dd MMM yyyy, HH:mm' }}</p>
+          <h2><b>{{ t.id }}</b> — {{ t.customer.name }}</h2>
+          <p>{{ t.date | date: 'dd MMM yyyy, HH:mm' }}</p>
         </ion-label>
 
-        <!-- Total pembayaran transaksi -->
         <ion-note slot="end" color="primary">
           <b>Rp {{ t.totalAmount.toLocaleString('id-ID') }}</b>
         </ion-note>
       </ion-item>
 
-      <!-- Detail transaksi -->
+      <!-- Detail transaksi (Customer + Array Items dari Nested JSON) -->
       <div class="ion-padding" slot="content">
-        <p><b>Daftar Belanja:</b></p>
+        <p><b>Data Pelanggan:</b></p>
+        <p>
+          Nama: {{ t.customer.name }}<br />
+          No. HP: {{ t.customer.phone }}<br />
+          Alamat: {{ t.customer.address }}
+        </p>
 
-        <!-- Daftar produk yang dibeli -->
+        <hr />
+
+        <p><b>Daftar Belanja:</b></p>
         <ion-list lines="none">
           <ion-item *ngFor="let item of t.items">
-            <!-- Nama produk dan jumlah beli -->
-            <ion-label>{{ item.product.name }} (x{{ item.qty }})</ion-label>
+            <ion-label>
+              <h3>{{ item.productName }} (x{{ item.qty }})</h3>
+              <p><small>Kategori: {{ item.category }}</small></p>
+            </ion-label>
 
-            <!-- Subtotal produk -->
             <ion-note slot="end">
               Rp {{ item.subtotal.toLocaleString('id-ID') }}
             </ion-note>
           </ion-item>
         </ion-list>
+
         <hr />
 
-        <!-- Keuntungan dari transaksi -->
         <p>
           <small>
-            Keuntungan bersih: Rp {{ t.totalProfit.toLocaleString('id-ID') }}
+            Keuntungan bersih: <b>Rp {{ t.totalProfit.toLocaleString('id-ID') }}</b>
           </small>
         </p>
       </div>
     </ion-accordion>
   </ion-accordion-group>
+
+  <div *ngIf="!isLoading && !errorMessage && transactions.length === 0" class="ion-text-center ion-padding">
+    <p>Belum ada data transaksi.</p>
+  </div>
 </ion-content>
