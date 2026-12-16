@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMOBILE - Mode Offline</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f4f5f8;
+      color: #222;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+    }
+    .card {
+      background: #fff;
+      padding: 28px 20px;
+      border-radius: 14px;
+      max-width: 380px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      color: #1b8a5a;
+      margin-top: 0;
+      font-size: 22px;
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #555;
+    }
+    a, button {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 18px;
+      background: #1b8a5a;
+      color: #fff;
+      text-decoration: none;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Anda Sedang Offline</h1>
+    <p>
+      Koneksi internet terputus. Anda tetap dapat membuka aplikasi SIMOBILE untuk
+      melihat daftar produk terakhir yang tersimpan di IndexedDB.
+    </p>
+    <button onclick="window.location.reload()">Coba Muat Ulang</button>
+  </div>
+</body>
+</html>
