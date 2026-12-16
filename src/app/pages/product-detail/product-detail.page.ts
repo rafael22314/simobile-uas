@@ -151,7 +151,9 @@ export class ProductDetailPage implements OnInit {
           this.isSaving = false;
           if (res && res.result === 'success') {
             alert('Data produk berhasil diperbarui di server!');
-            this.router.navigate(['/tabs/products']);
+            this.router.navigate(['/tabs/products'], {
+              queryParams: { refresh: Date.now() },
+            });
           } else {
             this.errorMessage = res?.message || 'Gagal memperbarui produk.';
           }
@@ -179,7 +181,9 @@ export class ProductDetailPage implements OnInit {
         this.isSaving = false;
         if (res && res.result === 'success') {
           alert('Produk berhasil dihapus dari server!');
-          this.router.navigate(['/tabs/products']);
+          this.router.navigate(['/tabs/products'], {
+            queryParams: { refresh: Date.now() },
+          });
         } else {
           this.errorMessage = res?.message || 'Gagal menghapus produk.';
         }

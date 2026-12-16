@@ -1,6 +1,7 @@
 import {
   ChangeDetectorRef, Component, OnDestroy, OnInit,} from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AnimationController } from '@ionic/angular';
 import { Product } from '../../models/pos.model';
 import { ProductsService } from '../../services/products';
@@ -33,11 +34,13 @@ export class ProductsPage implements OnInit, OnDestroy {
   private onlineListener = () => {
     this.loadProducts(true);
   };
+  private queryParamsSub?: Subscription;
 
   constructor(
     public prodService: ProductsService,
     private dexieService: DexieService,
     private cartService: CartService,
+    private route: ActivatedRoute,
     private router: Router,
     private animationCtrl: AnimationController,
     private cdr: ChangeDetectorRef,
@@ -45,6 +48,11 @@ export class ProductsPage implements OnInit, OnDestroy {
 
   ngOnInit() {
     window.addEventListener('online', this.onlineListener);
+    this.queryParamsSub = this.route.queryParams.subscribe((params) => {
+      if (params['refresh']) {
+        this.loadProducts(false);
+      }
+    });
   }
 
   ionViewWillEnter() {
@@ -53,6 +61,7 @@ export class ProductsPage implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     window.removeEventListener('online', this.onlineListener);
+    this.queryParamsSub?.unsubscribe();
   }
 
   // Mengambil data produk dari API, dengan fallback ke IndexedDB jika offline

@@ -162,6 +162,8 @@ export class ProductFormPage implements OnInit {
   // Kembali ke halaman produk setelah popup ditutup
   handleAlertDismiss() {
     this.isSuccessAlertOpen = false;
-    this.router.navigate(['/tabs/products']);
+    this.router.navigate(['/tabs/products'], {
+      queryParams: { refresh: Date.now() },
+    });
   }
 }
