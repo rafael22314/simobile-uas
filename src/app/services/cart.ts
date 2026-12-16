@@ -5,8 +5,32 @@ import { CartItem, Product } from '../models/pos.model';
   providedIn: 'root',
 })
 export class CartService {
+  // Key penyimpanan keranjang di Local Storage (materi Week 10)
+  private storageKey = 'simobile_cart';
+
   // Menyimpan daftar barang dalam keranjang
   private cart: CartItem[] = [];
+
+  constructor() {
+    this.loadCart();
+  }
+
+  // Muat keranjang dari Local Storage saat aplikasi dibuka
+  private loadCart() {
+    const stored = localStorage.getItem(this.storageKey);
+    if (stored) {
+      try {
+        this.cart = JSON.parse(stored);
+      } catch {
+        this.cart = [];
+      }
+    }
+  }
+
+  // Simpan keranjang ke Local Storage agar tidak hilang saat aplikasi ditutup
+  private saveCart() {
+    localStorage.setItem(this.storageKey, JSON.stringify(this.cart));
+  }
 
   // Mengambil isi keranjang
   getCart(): CartItem[] {
@@ -15,24 +39,21 @@ export class CartService {
 
   // Menambahkan barang ke keranjang
   addToCart(product: Product): boolean {
-    // Cek stok barang
     if (product.stock <= 0) {
       return false;
     }
 
     let found = false;
 
-    // Cek apakah barang sudah ada di keranjang
     for (let i = 0; i < this.cart.length; i++) {
       if (this.cart[i].product.id === product.id) {
         found = true;
 
-        // Tambah jumlah barang jika stok masih tersedia
         if (this.cart[i].qty < product.stock) {
           this.cart[i].qty++;
           this.cart[i].subtotal =
             this.cart[i].qty * this.cart[i].product.sellPrice;
-
+          this.saveCart();
           return true;
         }
 
@@ -40,14 +61,13 @@ export class CartService {
       }
     }
 
-    // Tambah barang baru ke keranjang
     if (!found) {
       this.cart.push({
         product: product,
         qty: 1,
         subtotal: product.sellPrice,
       });
-
+      this.saveCart();
       return true;
     }
 
@@ -56,7 +76,7 @@ export class CartService {
 
   // Mengurangi jumlah barang di keranjang
   decreaseQty(productId: number) {
-    let tempCart: CartItem[] = [];
+    const tempCart: CartItem[] = [];
 
     for (let i = 0; i < this.cart.length; i++) {
       if (this.cart[i].product.id === productId) {
@@ -64,7 +84,6 @@ export class CartService {
           this.cart[i].qty--;
           this.cart[i].subtotal =
             this.cart[i].qty * this.cart[i].product.sellPrice;
-
           tempCart.push(this.cart[i]);
         }
       } else {
@@ -73,11 +92,12 @@ export class CartService {
     }
 
     this.cart = tempCart;
+    this.saveCart();
   }
 
   // Menghapus barang dari keranjang
   removeFromCart(productId: number) {
-    let tempCart: CartItem[] = [];
+    const tempCart: CartItem[] = [];
 
     for (let i = 0; i < this.cart.length; i++) {
       if (this.cart[i].product.id !== productId) {
@@ -86,6 +106,7 @@ export class CartService {
     }
 
     this.cart = tempCart;
+    this.saveCart();
   }
 
   // Menghitung total harga belanja
@@ -113,5 +134,6 @@ export class CartService {
   // Mengosongkan keranjang
   clearCart() {
     this.cart = [];
+    this.saveCart();
   }
 }
