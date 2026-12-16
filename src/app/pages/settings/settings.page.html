@@ -1,12 +1,9 @@
 <!-- Header halaman pengaturan -->
 <ion-header>
   <ion-toolbar color="primary">
-    <!-- Tombol kembali ke dashboard -->
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/dashboard"></ion-back-button>
     </ion-buttons>
-
-    <!-- Judul halaman -->
     <ion-title>Pengaturan</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -15,13 +12,8 @@
   <!-- Daftar pengaturan -->
   <ion-list lines="full">
     <ion-item>
-      <!-- Icon mode gelap -->
       <ion-icon name="moon-outline" slot="start"></ion-icon>
-
-      <!-- Nama pengaturan -->
       <ion-label>Mode Gelap (Dark Mode)</ion-label>
-
-      <!-- Tombol ON/OFF dark mode -->
       <ion-toggle
         slot="end"
         [(ngModel)]="isDarkMode"
@@ -29,5 +21,27 @@
       >
       </ion-toggle>
     </ion-item>
+
+    <ion-item>
+      <ion-icon
+        [name]="isOnline ? 'wifi-outline' : 'cloud-offline-outline'"
+        slot="start"
+        [color]="isOnline ? 'success' : 'danger'"
+      ></ion-icon>
+      <ion-label>
+        <h3>Status Koneksi</h3>
+        <p>{{ isOnline ? 'Terhubung ke Internet (Online)' : 'Tidak Ada Koneksi (Offline)' }}</p>
+      </ion-label>
+      <ion-badge slot="end" [color]="isOnline ? 'success' : 'danger'">
+        {{ isOnline ? 'Online' : 'Offline' }}
+      </ion-badge>
+    </ion-item>
   </ion-list>
+
+  <div class="ion-padding-top">
+    <ion-button expand="block" fill="outline" routerLink="/offline">
+      <ion-icon name="cloud-offline-outline" slot="start"></ion-icon>
+      Buka Halaman Status Offline
+    </ion-button>
+  </div>
 </ion-content>

@@ -6,7 +6,9 @@ import { defineCustomElements } from '@ionic/pwa-elements/loader';
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
   standalone: false,
-})
+}
+)
+
 export class AppComponent implements OnInit, OnDestroy {
   showSplash: boolean = true;
   isOnline: boolean = navigator.onLine;
