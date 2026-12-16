@@ -35,14 +35,14 @@ Project ini menggunakan REST API berbasis **PHP + MySQLi Prepared Statement** ya
 
 ### Opsi A: Hosting `ubaya.fun` (Default)
 1. Buka `http://ubaya.fun/phpmyadmin` (atau `http://ubaya.cloud/phpmyadmin`), login dengan akun masing-masing:
-   * **Username:** `hybrid_[NRP]` (contoh: `hybrid_160424058`)
+   * **Username:** `hybrid_160424058`
    * **Password:** `ubaya`
-2. Pilih database `hybrid_[NRP]`, lalu import file `backend/simobile_db.sql`.
-3. Upload seluruh isi folder `backend/` (termasuk folder `images/` dengan permission `777`) ke `/var/www/html/hybrid/[NRP]/simobile_api/` menggunakan FileZilla/WinSCP (`103.16.116.155`, port `22`).
+2. Pilih database `hybrid_160424058`, lalu import file `backend/simobile_db.sql`.
+3. Upload seluruh isi folder `backend/` (termasuk folder `images/` dengan permission `777`) ke `/var/www/html/hybrid/160424058/simobile_api/` menggunakan FileZilla/WinSCP (`103.16.116.155`, port `22`).
 4. Sesuaikan kredensial database pada `backend/db.php` (`$username`, `$password`, `$dbname`).
 5. Pastikan URL API di `src/environments/environment.ts` dan `src/environments/environment.prod.ts` mengarah ke:
    ```ts
-   apiUrl: 'https://ubaya.fun/hybrid/[NRP]/simobile_api'
+   apiUrl: 'https://ubaya.fun/hybrid/160424058/simobile_api'
    ```
 
 ### Opsi B: XAMPP Localhost (Alternatif Demo Lokal)
@@ -88,7 +88,7 @@ Buka `http://localhost:8100` dan gunakan *Device Toolbar* (`F12`) untuk tampilan
    npx ng build --configuration production
    ```
 2. Hasil build berada di folder `www/` (sudah dilengkapi `ngsw-worker.js`, `manifest.webmanifest`, `offline.html`, dan ikon aplikasi).
-3. Jalankan folder `www/` melalui web server lokal (misal `npx http-server www -p 8080` atau upload ke `pwa[NRP].ubaya.fun`).
+3. Jalankan folder `www/` melalui web server lokal (misal `npx http-server www -p 8080` atau upload ke `pwa160424058.ubaya.fun`).
 4. **Menguji Mode Offline & Auto-Sync saat Demo:**
    * Buka aplikasi di tab **Produk** saat online (data otomatis tersimpan ke IndexedDB `SimobileDB`).
    * Buka DevTools (`F12`) -> tab **Network** -> ubah throttling menjadi **Offline**.
