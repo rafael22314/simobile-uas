@@ -31,7 +31,7 @@ UAS Gasal 2026/2027 - Hybrid Mobile Programming
 
 ## 2. Cara Setup & Menjalankan Backend (PHP + MySQLi)
 
-Project ini menggunakan REST API berbasis **PHP + MySQLi Prepared Statement** yang berada di folder `backend/`. Anda dapat menjalankannya di **hosting `ubaya.cloud`**  maupun di **XAMPP localhost**.
+Project ini menggunakan REST API berbasis **PHP + MySQLi Prepared Statement** yang berada di folder `backend/`. Anda dapat menjalankannya di **hosting `ubaya.fun`**  maupun di **XAMPP localhost**.
 
 ### Opsi A: Hosting `ubaya.fun` (Default)
 1. Buka `http://ubaya.fun/phpmyadmin` (atau `http://ubaya.cloud/phpmyadmin`), login dengan akun masing-masing:

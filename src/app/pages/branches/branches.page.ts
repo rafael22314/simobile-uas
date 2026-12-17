@@ -46,7 +46,7 @@ export class BranchesPage implements OnInit {
     }
   }
 
-  // Ambil lokasi perangkat saat ini menggunakan Geolocation API (materi Week 14)
+  // Ambil lokasi perangkat saat ini menggunakan Geolocation API 
   getCoordinates() {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -94,7 +94,7 @@ export class BranchesPage implements OnInit {
     });
   }
 
-  // Inisialisasi peta Leaflet dan pasang marker untuk setiap cabang (materi Week 14)
+  // Inisialisasi peta Leaflet dan pasang marker untuk setiap cabang
   initializeMap() {
     if (this.map) {
       this.map.remove();

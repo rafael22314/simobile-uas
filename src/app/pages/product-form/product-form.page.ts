@@ -14,7 +14,7 @@ export class ProductFormPage implements OnInit {
   // Form tambah produk
   productForm: FormGroup;
 
-  // Pilihan sumber gambar: URL atau Camera (materi Week 10)
+  // Pilihan sumber gambar: URL atau Camera
   imageType: string = 'URL';
   base64: string = '';
 
@@ -56,7 +56,7 @@ export class ProductFormPage implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // Mengambil foto produk menggunakan Capacitor Camera API (materi Week 10)
+  // Mengambil foto produk menggunakan Capacitor Camera API
   async captureImage() {
     this.cameraError = '';
     try {
